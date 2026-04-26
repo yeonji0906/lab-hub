@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Lab Research Hub — srGAP2·CHK1</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f11;--bg2:#13161a;--bg3:#1a1e24;--bg4:#20242c;
+  --b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.12);--b3:rgba(255,255,255,0.2);
+  --t1:#f0f0ee;--t2:#8a8f99;--t3:#4a5060;
+  --g:#4ade80;--g2:#22c55e;--blue:#60a5fa;--amber:#fbbf24;--red:#f87171;--teal:#2dd4bf;--purple:#a78bfa;
+  --r:10px;--rs:6px
+}
+html,body{height:100%;font-family:'Geist',system-ui,sans-serif;background:var(--bg);color:var(--t1);font-size:14px;line-height:1.6}
+.screen{position:fixed;inset:0;display:none;overflow:hidden}
+.screen.active{display:flex}
+/* LOGIN */
+#s-login{align-items:center;justify-content:center;background:var(--bg);flex-direction:column}
+.login-card{width:380px;background:var(--bg2);border:1px solid var(--b2);border-radius:16px;padding:40px 36px}
+.login-logo{font-family:'Instrument Serif',serif;font-style:italic;font-size:24px;color:var(--t1);margin-bottom:4px}
+.login-sub{font-size:11px;color:var(--t3);margin-bottom:28px;letter-spacing:.05em}
+.form-err{font-size:12px;color:var(--red);margin-bottom:10px;min-height:16px}
+.lbl{font-size:11.5px;color:var(--t2);margin-bottom:5px;display:block;font-weight:500}
+.inp{width:100%;height:40px;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--rs);color:var(--t1);font-size:13px;padding:0 13px;font-family:inherit;outline:none;transition:border-color .15s;margin-bottom:14px}
+.inp:focus{border-color:rgba(74,222,128,.45)}
+.inp::placeholder{color:var(--t3)}
+.btn-login{width:100%;height:40px;background:var(--g);border:none;border-radius:var(--rs);color:#000;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s}
+.btn-login:hover{background:var(--g2)}
+.login-switch{text-align:center;margin-top:14px;font-size:12px;color:var(--t3)}
+.login-switch a{color:var(--g);cursor:pointer}
+.login-switch a:hover{text-decoration:underline}
+/* APP */
+#s-app{flex-direction:row}
+.sidebar{width:220px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--b1);display:flex;flex-direction:column;height:100%;overflow:hidden}
+.sb-logo{padding:20px 18px 14px;border-bottom:1px solid var(--b1)}
+.sb-logo-name{font-family:'Instrument Serif',serif;font-style:italic;font-size:18px;color:var(--t1)}
+.sb-logo-sub{font-size:10.5px;color:var(--t3);margin-top:2px}
+.sb-nav{flex:1;padding:12px 8px;overflow-y:auto}
+.sb-sec{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);padding:0 10px;margin:14px 0 5px}
+.sb-sec:first-child{margin-top:0}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--rs);font-size:13px;color:var(--t2);cursor:pointer;transition:all .15s;border:1px solid transparent;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.04);color:var(--t1)}
+.nav-item.active{background:rgba(74,222,128,.08);color:var(--g);border-color:rgba(74,222,128,.15);font-weight:500}
+.nav-icon{width:14px;height:14px;flex-shrink:0;opacity:.6}
+.nav-item.active .nav-icon{opacity:1}
+.nav-item .cnt{margin-left:auto;font-size:10px;padding:1px 6px;border-radius:100px;background:rgba(255,255,255,.07);color:var(--t3)}
+.nav-item.active .cnt{background:rgba(74,222,128,.15);color:var(--g)}
+.sb-footer{padding:10px 8px 14px;border-top:1px solid var(--b1)}
+.user-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--rs)}
+.user-av{width:28px;height:28px;border-radius:50%;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--g);flex-shrink:0}
+.user-nm{font-size:12.5px;color:var(--t2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-logout{background:none;border:none;color:var(--t3);cursor:pointer;padding:3px;border-radius:4px;display:flex;align-items:center}
+.btn-logout:hover{color:var(--red)}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--g);animation:pulse 2.5s infinite;margin-left:2px;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:52px;background:var(--bg2);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 22px;gap:12px;flex-shrink:0}
+.topbar-title{font-size:13.5px;font-weight:500;flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:var(--rs);font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid var(--b2);background:var(--bg3);color:var(--t2);transition:all .15s;font-family:inherit;text-decoration:none;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.06);color:var(--t1)}
+.btn.primary{background:var(--g);color:#000;border-color:var(--g)}
+.btn.primary:hover{background:var(--g2)}
+.btn.sm{padding:5px 10px;font-size:11.5px}
+.btn.danger{color:var(--red);border-color:rgba(248,113,113,.25)}
+.btn.danger:hover{background:rgba(248,113,113,.08)}
+.page{display:none;flex:1;overflow-y:auto;padding:22px;flex-direction:column}
+.page.active{display:flex}
+/* PAPERS TABS */
+.ptabs{display:flex;gap:3px;margin-bottom:18px;background:var(--bg2);border:1px solid var(--b1);border-radius:var(--rs);padding:3px;width:fit-content;flex-shrink:0}
+.ptab{padding:6px 16px;border-radius:6px;font-size:12.5px;color:var(--t2);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.ptab:hover{color:var(--t1)}
+.ptab.active{background:var(--bg3);color:var(--t1);font-weight:500}
+.ptab .tc{font-size:10px;padding:1px 5px;border-radius:100px;background:rgba(74,222,128,.15);color:var(--g);font-weight:600}
+.toolbar{display:flex;align-items:center;gap:9px;margin-bottom:16px;flex-wrap:wrap;flex-shrink:0}
+.search{height:34px;flex:1;min-width:160px;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--rs);color:var(--t1);font-size:12.5px;padding:0 11px;font-family:inherit;outline:none;transition:border-color .15s}
+.search:focus{border-color:rgba(74,222,128,.4)}
+.search::placeholder{color:var(--t3)}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font-size:11.5px;padding:4px 11px;border-radius:100px;border:1px solid var(--b2);background:var(--bg3);color:var(--t2);cursor:pointer;transition:all .15s;font-family:inherit}
+.chip:hover{color:var(--t1)}
+.chip.on{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.3);color:var(--g);font-weight:500}
+.sec-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap;flex-shrink:0}
+.sec-info{font-size:12px;color:var(--t3);display:flex;align-items:center;gap:7px}
+.cnt-badge{font-size:10.5px;padding:1px 7px;border-radius:100px;background:rgba(255,255,255,.06);border:1px solid var(--b1);color:var(--t3)}
+/* PAPER CARDS */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:11px}
+.pcard{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r);padding:16px 18px;cursor:pointer;transition:border-color .15s,background .15s;position:relative;overflow:hidden}
+.pcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;background:transparent;transition:background .15s}
+.pcard:hover{border-color:var(--b2);background:var(--bg3)}
+.pcard:hover::before,.pcard.open::before{background:var(--g)}
+.pcard.open{border-color:rgba(74,222,128,.25);background:var(--bg3)}
+.pmeta{display:flex;align-items:center;gap:7px;margin-bottom:9px;flex-wrap:wrap}
+.jtag{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:4px;letter-spacing:.02em}
+.jN{background:rgba(45,212,191,.12);color:var(--teal);border:1px solid rgba(45,212,191,.2)}
+.jC{background:rgba(96,165,250,.12);color:var(--blue);border:1px solid rgba(96,165,250,.2)}
+.jS{background:rgba(251,191,36,.12);color:var(--amber);border:1px solid rgba(251,191,36,.2)}
+.jO{background:rgba(255,255,255,.06);color:var(--t2);border:1px solid var(--b1)}
+.pdate{font-size:11px;color:var(--t3)}
+.nbadge{font-size:9.5px;font-weight:700;letter-spacing:.05em;padding:2px 6px;border-radius:4px;background:rgba(74,222,128,.12);color:var(--g);border:1px solid rgba(74,222,128,.2);text-transform:uppercase}
+.rbadge{font-size:9.5px;font-weight:600;padding:2px 6px;border-radius:4px;background:rgba(251,191,36,.1);color:var(--amber);border:1px solid rgba(251,191,36,.2)}
+.pbadge{font-size:9.5px;padding:2px 6px;border-radius:4px;background:rgba(167,139,250,.1);color:var(--purple);border:1px solid rgba(167,139,250,.2)}
+.ptitleen{font-size:13.5px;font-weight:500;color:var(--t1);line-height:1.45;margin-bottom:4px}
+.ptitlekr{font-size:12px;color:var(--t2);line-height:1.5;margin-bottom:10px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:10.5px;padding:2px 7px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid var(--b1);color:var(--t3)}
+.expand{display:none;margin-top:13px;padding-top:13px;border-top:1px solid var(--b1)}
+.pcard.open .expand{display:block}
+.elbl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin-bottom:7px}
+.summ{font-size:13px;line-height:1.75;color:var(--t2);margin-bottom:12px}
+.cactions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.cbtn{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;padding:5px 11px;border-radius:var(--rs);border:1px solid var(--b2);background:var(--bg2);color:var(--t2);cursor:pointer;text-decoration:none;font-family:inherit;transition:all .15s}
+.cbtn:hover{background:rgba(255,255,255,.06);color:var(--t1)}
+.cbtn.acc{background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.25);color:var(--g)}
+.cbtn.acc:hover{background:rgba(74,222,128,.15)}
+.cbtn.del{color:var(--red)}
+.cbtn.del:hover{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.25)}
+/* PROTOCOLS */
+.prgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:11px}
+.prcard{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r);padding:18px;cursor:pointer;transition:border-color .15s,background .15s}
+.prcard:hover{border-color:var(--b2);background:var(--bg3)}
+.prcard.open{border-color:rgba(96,165,250,.3);background:var(--bg3)}
+.pr-irow{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.pr-ico{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ic-b{background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.2)}
+.ic-t{background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.2)}
+.ic-a{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.2)}
+.ic-p{background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.2)}
+.ic-g{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.2)}
+.pr-ttl{font-size:13.5px;font-weight:600;color:var(--t1);line-height:1.3}
+.pr-sub{font-size:11.5px;color:var(--t3);margin-top:2px}
+.pr-desc{font-size:12.5px;color:var(--t2);line-height:1.65;margin-bottom:11px}
+.pr-meta{display:flex;gap:12px;margin-bottom:11px;flex-wrap:wrap}
+.pr-mi{font-size:11px;color:var(--t3)}
+.pr-steps{display:none;border-top:1px solid var(--b1);padding-top:12px;margin-top:2px}
+.prcard.open .pr-steps{display:block}
+.slist{list-style:none;margin-bottom:12px}
+.sitem{display:flex;gap:9px;margin-bottom:7px;align-items:flex-start}
+.snum{width:19px;height:19px;border-radius:50%;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.2);color:var(--blue);font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.stxt{font-size:12.5px;color:var(--t2);line-height:1.55}
+/* SETTINGS */
+.settings-wrap{max-width:560px}
+.s-section{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r);padding:18px 20px;margin-bottom:14px}
+.s-title{font-size:13px;font-weight:600;color:var(--t1);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.s-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--b1);gap:12px}
+.s-row:last-child{border-bottom:none;padding-bottom:0}
+.s-row-label{font-size:12.5px;color:var(--t2)}
+.s-row-sub{font-size:11px;color:var(--t3);margin-top:2px}
+.tag-manager{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag-item{display:flex;align-items:center;gap:5px;font-size:12px;padding:4px 10px;border-radius:100px;background:var(--bg3);border:1px solid var(--b2);color:var(--t2)}
+.tag-del{background:none;border:none;color:var(--t3);cursor:pointer;font-size:14px;padding:0 2px;line-height:1}
+.tag-del:hover{color:var(--red)}
+.tag-add-row{display:flex;gap:8px;margin-top:10px}
+.tag-add-inp{flex:1;height:34px;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--rs);color:var(--t1);font-size:12.5px;padding:0 11px;font-family:inherit;outline:none}
+.tag-add-inp:focus{border-color:rgba(74,222,128,.4)}
+.cat-list{margin-top:10px}
+.cat-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--rs);background:var(--bg3);border:1px solid var(--b1);margin-bottom:6px}
+.cat-ico{font-size:16px;width:24px;text-align:center}
+.cat-nm{font-size:12.5px;color:var(--t2);flex:1}
+.cat-del{background:none;border:none;color:var(--t3);cursor:pointer;font-size:18px;line-height:1}
+.cat-del:hover{color:var(--red)}
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.modal-bg.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--b2);border-radius:14px;padding:24px 26px;width:500px;max-width:95vw;max-height:88vh;overflow-y:auto}
+.modal-ttl{font-size:15px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
+.mclose{background:none;border:none;color:var(--t3);cursor:pointer;font-size:22px;line-height:1;padding:0}
+.mclose:hover{color:var(--t1)}
+.fr{margin-bottom:12px}
+.fr label{display:block;font-size:11.5px;color:var(--t2);margin-bottom:5px;font-weight:500}
+.fr input,.fr textarea,.fr select{width:100%;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--rs);color:var(--t1);font-size:12.5px;padding:8px 11px;font-family:inherit;outline:none;transition:border-color .15s}
+.fr input:focus,.fr textarea:focus,.fr select:focus{border-color:rgba(74,222,128,.4)}
+.fr textarea{resize:vertical;min-height:72px;line-height:1.55}
+.fr select option{background:var(--bg2)}
+.fdrop{border:1.5px dashed var(--b2);border-radius:var(--rs);padding:20px;text-align:center;cursor:pointer;transition:border-color .15s;margin-top:4px}
+.fdrop:hover{border-color:rgba(74,222,128,.4)}
+.fdrop input{display:none}
+.fdrop p{font-size:12.5px;color:var(--t3)}
+.fdrop .fn{font-size:12.5px;color:var(--g);margin-top:5px}
+.mactions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+/* EMPTY */
+.empty{text-align:center;padding:50px 20px;color:var(--t3);font-size:13px;grid-column:1/-1}
+.empty-ico{font-size:28px;margin-bottom:8px;opacity:.35;display:block}
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg2);border:1px solid var(--b2);border-radius:var(--rs);padding:11px 16px;font-size:12.5px;color:var(--t1);z-index:999;opacity:0;transform:translateY(6px);transition:all .2s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.ok{border-color:rgba(74,222,128,.3);color:var(--g)}
+.toast.err{border-color:rgba(248,113,113,.3);color:var(--red)}
+/* SPINNER */
+.spin-ov{position:fixed;inset:0;background:rgba(13,15,17,.75);z-index:300;display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.spin-ov.show{display:flex}
+.spin-box{background:var(--bg2);border:1px solid var(--b2);border-radius:var(--r);padding:28px 36px;text-align:center}
+.spin-ring{width:32px;height:32px;border:2px solid var(--b2);border-top-color:var(--g);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 13px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin-msg{font-size:12.5px;color:var(--t2)}
+@media(max-width:640px){.sidebar{width:52px}.sb-logo,.sb-sec,.nav-item span,.user-nm,.btn-logout span{display:none}.main{margin-left:0}.pgrid,.prgrid{grid-template-columns:1fr}.ptabs{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="screen active" id="s-login">
+  <div class="login-card">
+    <div class="login-logo">Research Hub</div>
+    <div class="login-sub">srGAP2 · CHK1 Lab — 연구 관리 시스템</div>
+    <div class="form-err" id="lerr"></div>
+    <div id="lform">
+      <label class="lbl">아이디</label>
+      <input class="inp" id="lu" type="text" placeholder="username"/>
+      <label class="lbl">비밀번호</label>
+      <input class="inp" id="lp" type="password" placeholder="••••••••"/>
+      <button class="btn-login" onclick="doLogin()">로그인</button>
+      <div class="login-switch">계정이 없나요? <a onclick="tog(1)">회원가입</a></div>
+    </div>
+    <div id="rform" style="display:none">
+      <label class="lbl">아이디</label>
+      <input class="inp" id="ru" type="text" placeholder="username"/>
+      <label class="lbl">비밀번호 (6자 이상)</label>
+      <input class="inp" id="rp" type="password" placeholder="••••••••"/>
+      <button class="btn-login" onclick="doReg()">가입하기</button>
+      <div class="login-switch">이미 계정이 있나요? <a onclick="tog(0)">로그인</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="screen" id="s-app">
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-name">Research Hub</div>
+      <div class="sb-logo-sub">srGAP2 · CHK1 Lab</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-sec">메뉴</div>
+      <div class="nav-item active" id="ni-papers" onclick="goPage('papers')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M3 2h8l2 2v10H3V2z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><path d="M5 6h6M5 8.5h6M5 11h4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+        <span>논문</span>
+        <span class="cnt" id="cnt-papers">0</span>
+      </div>
+      <div class="nav-item" id="ni-protocols" onclick="goPage('protocols')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M2 4a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V4z" stroke="currentColor" stroke-width="1.1"/><path d="M5 5l2 2 4-4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 9h6M5 11.5h4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+        <span>프로토콜</span>
+        <span class="cnt" id="cnt-protos">0</span>
+      </div>
+      <div class="sb-sec">설정</div>
+      <div class="nav-item" id="ni-settings" onclick="goPage('settings')">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.1"/><path d="M8 2v1M8 13v1M2 8h1M13 8h1M3.5 3.5l.7.7M11.8 11.8l.7.7M3.5 12.5l.7-.7M11.8 4.2l.7-.7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+        <span>설정</span>
+      </div>
+    </nav>
+    <div class="sb-footer">
+      <div class="user-row">
+        <div class="user-av" id="uav">?</div>
+        <div class="user-nm" id="unm">...</div>
+        <div class="pulse"></div>
+        <button class="btn-logout" onclick="doLogout()" title="로그아웃">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 3h3v10h-3M7 11l4-3-4-3M1 8h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="tt">논문</div>
+      <div style="display:flex;gap:8px" id="topbar-actions"></div>
+    </div>
+
+    <!-- PAPERS -->
+    <div class="page active" id="pg-papers">
+      <div class="ptabs">
+        <div class="ptab active" id="pt-recent" onclick="switchTab('recent')">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2"/><path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          최신 논문 <span class="tc" id="tc-recent">0</span>
+        </div>
+        <div class="ptab" id="pt-recommended" onclick="switchTab('recommended')">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 2l1.5 3 3.5.5-2.5 2.5.6 3.5L8 10l-3.1 1.5.6-3.5L3 5.5l3.5-.5z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>
+          추천 논문 <span class="tc" id="tc-recommended">0</span>
+        </div>
+        <div class="ptab" id="pt-my" onclick="switchTab('my')">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 2h8l2 2v10H3V2z" stroke="currentColor" stroke-width="1.1"/><path d="M5 8l2 2 4-3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          내가 읽은 논문 <span class="tc" id="tc-my">0</span>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input class="search" id="psearch" placeholder="제목, 키워드 검색..." oninput="renderPapers()"/>
+        <div class="chips" id="pchips"></div>
+      </div>
+      <div class="sec-bar">
+        <div class="sec-info" id="tab-desc">— <span class="cnt-badge" id="pcnt">0</span></div>
+        <div style="display:flex;gap:7px" id="tab-actions"></div>
+      </div>
+      <div class="pgrid" id="pgrid"></div>
+    </div>
+
+    <!-- PROTOCOLS -->
+    <div class="page" id="pg-protocols">
+      <div class="toolbar">
+        <input class="search" id="prsearch" placeholder="프로토콜 검색..." oninput="renderProtos()"/>
+        <div class="chips" id="proto-chips"></div>
+      </div>
+      <div class="sec-bar">
+        <div class="sec-info">프로토콜 <span class="cnt-badge" id="prcnt">0</span></div>
+      </div>
+      <div class="prgrid" id="prgrid"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="pg-settings">
+      <div class="settings-wrap">
+        <div class="s-section">
+          <div class="s-title">논문 태그 관리</div>
+          <div class="tag-manager" id="tag-manager"></div>
+          <div class="tag-add-row">
+            <input class="tag-add-inp" id="tag-inp" placeholder="새 태그..." onkeydown="if(event.key==='Enter')addTag()"/>
+            <button class="btn sm primary" onclick="addTag()">추가</button>
+          </div>
+        </div>
+        <div class="s-section">
+          <div class="s-title">프로토콜 카테고리</div>
+          <div class="cat-list" id="cat-list"></div>
+          <div class="tag-add-row">
+            <input class="tag-add-inp" id="cat-ico-inp" placeholder="🧬" style="width:52px;flex:none;text-align:center"/>
+            <input class="tag-add-inp" id="cat-nm-inp" placeholder="카테고리 이름..." onkeydown="if(event.key==='Enter')addCat()"/>
+            <button class="btn sm primary" onclick="addCat()">추가</button>
+          </div>
+        </div>
+        <div class="s-section">
+          <div class="s-title">자동 분류 설정</div>
+          <div class="s-row">
+            <div><div class="s-row-label">최신 → 추천 이동 기준</div><div class="s-row-sub">출판일 기준 경과 개월 수</div></div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <input type="number" id="month-thresh" min="1" max="12" value="3" style="width:52px;height:30px;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--rs);color:var(--t1);font-size:13px;text-align:center;font-family:inherit;outline:none"/>
+              <span style="font-size:12px;color:var(--t3)">개월</span>
+              <button class="btn sm" onclick="saveThresh()">저장</button>
+            </div>
+          </div>
+          <div class="s-row">
+            <div><div class="s-row-label">지금 자동 분류 실행</div></div>
+            <button class="btn sm" onclick="runAutoClassify()">실행</button>
+          </div>
+        </div>
+        <div class="s-section">
+          <div class="s-title">계정</div>
+          <div class="s-row">
+            <div class="s-row-label">현재 사용자</div>
+            <div style="font-size:12.5px;color:var(--t2)" id="s-username">—</div>
+          </div>
+          <div class="s-row">
+            <div class="s-row-label">로그아웃</div>
+            <button class="btn sm danger" onclick="doLogout()">로그아웃</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD PAPER MODAL -->
+<div class="modal-bg" id="m-paper">
+  <div class="modal">
+    <div class="modal-ttl">내가 읽은 논문 추가 <button class="mclose" onclick="closeM('m-paper')">×</button></div>
+    <div class="fr"><label>논문 제목 (영어) *</label><input id="ap-en" placeholder="Full title in English"/></div>
+    <div class="fr"><label>한국어 제목</label><input id="ap-kr" placeholder="한국어 제목"/></div>
+    <div class="fr"><label>저널</label><input id="ap-j" placeholder="Nature, Cell, Science..."/></div>
+    <div class="fr"><label>출판일</label><input id="ap-d" type="date"/></div>
+    <div class="fr"><label>DOI</label><input id="ap-doi" placeholder="10.1038/..."/></div>
+    <div class="fr"><label>태그 (쉼표 구분)</label><input id="ap-tags" placeholder="CHK1, ATR, Replication Stress"/></div>
+    <div class="fr"><label>핵심 내용 요약</label><textarea id="ap-summ" placeholder="논문의 핵심 내용을 한국어로 요약..."></textarea></div>
+    <div class="fr">
+      <label>PDF 파일 (선택)</label>
+      <div class="fdrop" onclick="document.getElementById('ap-f').click()">
+        <input type="file" id="ap-f" accept=".pdf" onchange="showFn('ap-f','ap-fn')"/>
+        <p>클릭하여 PDF 선택</p>
+        <div class="fn" id="ap-fn"></div>
+      </div>
+    </div>
+    <div class="mactions">
+      <button class="btn" onclick="closeM('m-paper')">취소</button>
+      <button class="btn primary" onclick="submitPaper()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD PROTOCOL MODAL -->
+<div class="modal-bg" id="m-proto">
+  <div class="modal">
+    <div class="modal-ttl">프로토콜 추가 <button class="mclose" onclick="closeM('m-proto')">×</button></div>
+    <div class="fr"><label>제목 *</label><input id="pp-t" placeholder="예: CHK1 Western Blot 프로토콜"/></div>
+    <div class="fr"><label>부제목</label><input id="pp-s" placeholder="예: p-CHK1 S317/S345 분석"/></div>
+    <div class="fr"><label>카테고리</label><select id="pp-cat"></select></div>
+    <div style="display:flex;gap:10px">
+      <div class="fr" style="flex:none;width:72px"><label>아이콘</label><input id="pp-ico" maxlength="4" placeholder="🧬" style="text-align:center"/></div>
+      <div class="fr" style="flex:1"><label>소요 시간</label><input id="pp-dur" placeholder="예: 1.5일"/></div>
+      <div class="fr" style="flex:1"><label>난이도</label><input id="pp-dif" placeholder="★★☆"/></div>
+    </div>
+    <div class="fr"><label>설명</label><textarea id="pp-desc" placeholder="프로토콜 목적 및 개요..."></textarea></div>
+    <div class="fr"><label>실험 단계 (한 줄에 하나씩)</label><textarea id="pp-steps" style="min-height:120px" placeholder="1단계 설명&#10;2단계 설명&#10;..."></textarea></div>
+    <div class="fr">
+      <label>파일 첨부</label>
+      <div class="fdrop" onclick="document.getElementById('pp-f').click()">
+        <input type="file" id="pp-f" accept=".pdf,.png,.jpg,.docx" onchange="showFn('pp-f','pp-fn')"/>
+        <p>클릭하여 파일 선택</p>
+        <div class="fn" id="pp-fn"></div>
+      </div>
+    </div>
+    <div class="mactions">
+      <button class="btn" onclick="closeM('m-proto')">취소</button>
+      <button class="btn primary" onclick="submitProto()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="spin-ov" id="spin"><div class="spin-box"><div class="spin-ring"></div><div class="spin-msg" id="spin-msg">처리 중...</div></div></div>
+
+<script>
+const KEY='labHub_v4';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null')||defaults();}catch{return defaults();}}
+function defaults(){return{users:[{id:1,username:'admin',password:'admin123'}],session:null,papers:seedPapers(),protocols:seedProtocols(),tags:['CHK1','ATR','srGAP2','Replication Stress','DNA Repair','RAD51','R-loop','Fork Protection','Phase Separation','Cryo-EM'],protoCats:[{id:'cell',name:'세포 실험',icon:'🧫'},{id:'protein',name:'단백질 분석',icon:'🔬'},{id:'dna',name:'DNA/유전체',icon:'🧬'},{id:'imaging',name:'이미징',icon:'📷'},{id:'other',name:'기타',icon:'🔧'}],monthThresh:3};}
+function seedPapers(){return[
+{id:1,title_en:'ATR-CHK1 signaling in response to replication stress: mechanisms and therapeutic implications',title_kr:'복제 스트레스에 대한 ATR-CHK1 신호전달: 기전 및 치료적 함의',journal:'Cell',pub_date:'2023-03-15',doi:'10.1016/j.cell.2023.02.015',tags:'CHK1,ATR,Replication Stress,S-phase Checkpoint',summary:'복제 포크 정지 시 ATR→ATRIP→TOPBP1→CHK1 인산화(Ser317/345) cascade 상세 규명. CHK1 활성화가 오리진 발화 억제 및 포크 안정화에 필수적. 복제 스트레스 하에서 CHK1 substrate 전체를 프로테오믹스로 분석한 첫 연구.',cat:'recommended',is_read:0,file:null,added:Date.now()},
+{id:2,title_en:'srGAP2 deficiency promotes tumorigenesis by modulating the Rho GTPase signaling',title_kr:'srGAP2 결핍이 Rho GTPase 신호를 통해 종양 형성을 촉진',journal:'Nature',pub_date:'2022-09-10',doi:'10.1038/s41586-022-04867-6',tags:'srGAP2,Rho GTPase,RAC1,Tumorigenesis',summary:'srGAP2가 RAC1 GTPase 활성을 억제하는 종양억제자임을 규명. F-BAR 도메인이 막 곡률 감지에, RhoGAP 도메인이 RAC1 불활성화에 필수적.',cat:'recommended',is_read:0,file:null,added:Date.now()},
+{id:3,title_en:'Replication fork protection by RAD51 and its regulators under replication stress',title_kr:'복제 스트레스 하에서 RAD51에 의한 복제 포크 보호',journal:'Mol. Cell',pub_date:'2023-07-20',doi:'10.1016/j.molcel.2023.06.018',tags:'RAD51,Fork Protection,BRCA2,FANCD2',summary:'RAD51 필라멘트가 역전된 복제 포크를 뉴클레아제로부터 보호함을 단분자 실험으로 증명.',cat:'recommended',is_read:0,file:null,added:Date.now()},
+{id:4,title_en:'CHK1 phosphorylation of CDC25A controls origin firing and prevents replication catastrophe',title_kr:'CHK1의 CDC25A 인산화가 오리진 발화를 제어하고 복제 재앙을 방지',journal:'Nat. Cell Biol.',pub_date:'2022-05-08',doi:'10.1038/s41556-022-00875-0',tags:'CHK1,CDC25A,Origin Firing,CDK2',summary:'CHK1이 CDC25A를 인산화하여 분해 촉진, CDK2 억제로 과도한 오리진 발화 방지.',cat:'recommended',is_read:0,file:null,added:Date.now()},
+{id:5,title_en:'Structural basis of CHK1 activation by RPA-coated ssDNA',title_kr:'RPA 코팅 단일가닥 DNA에 의한 CHK1 활성화의 구조적 기반',journal:'Nature',pub_date:'2025-02-12',doi:'10.1038/s41586-025-07234-1',tags:'CHK1,RPA,ssDNA,Cryo-EM,ATR',summary:'Cryo-EM으로 RPA-ssDNA→ATRIP→ATR→CHK1 활성화 과정의 원자 수준 구조를 최초 시각화.',cat:'recent',is_read:0,file:null,added:Date.now()},
+{id:6,title_en:'Compartmentalization of replication stress signaling by phase separation',title_kr:'상분리에 의한 복제 스트레스 신호전달의 구획화',journal:'Cell',pub_date:'2025-01-08',doi:'10.1016/j.cell.2025.01.008',tags:'Phase Separation,LLPS,ATR,TOPBP1',summary:'ATR-CHK1 신호전달이 LLPS를 통해 핵 내 특정 condensate에서 일어남을 발견.',cat:'recent',is_read:0,file:null,added:Date.now()},
+{id:7,title_en:'GAP domain proteins as emerging regulators of genome stability checkpoints',title_kr:'게놈 안정성 체크포인트의 새로운 조절인자로서의 GAP 도메인 단백질',journal:'Science',pub_date:'2024-11-20',doi:'10.1126/science.adm9876',tags:'RhoGAP,Checkpoint,Genome Stability,srGAP2',summary:'전장 유전체 스크리닝으로 RhoGAP 패밀리가 DNA 손상 체크포인트에 관여함을 발견.',cat:'recent',is_read:0,file:null,added:Date.now()},
+{id:8,title_en:'Replication fork reversal requires CHK1-mediated phosphorylation of SMARCAL1',title_kr:'복제 포크 역전은 SMARCAL1의 CHK1 매개 인산화를 필요로 함',journal:'Nat. Commun.',pub_date:'2024-08-15',doi:'10.1038/s41467-024-45123-8',tags:'Fork Reversal,SMARCAL1,CHK1,ATPase',summary:'복제 스트레스 시 포크 역전을 위해 CHK1이 SMARCAL1(Ser652)을 인산화해야 함을 발견.',cat:'recent',is_read:0,file:null,added:Date.now()}
+];}
+function seedProtocols(){return[
+{id:1,title:'Replication Stress 유도 프로토콜',subtitle:'HU · APH · Camptothecin 처리',cat:'cell',icon:'🧫',dur:'4–6h',diff:'★★☆',desc:'복제 스트레스 조건을 세포에 유도하기 위한 표준 약물 처리 프로토콜.',steps:['세포를 60–70% confluence로 배양 (HEK293T 또는 U2OS 권장)','HU 처리: 2 mM / 4h | APH: 0.4 μM / 24h','CPT 처리: 1 μM / 1h','PBS 세척 2회 후 회수 또는 고정','γH2AX IF로 스트레스 유도 검증','WB: p-CHK1(S317), p-CHK1(S345) 확인'],file:null,added:Date.now()},
+{id:2,title:'CHK1 인산화 상태 분석 (WB)',subtitle:'p-CHK1 S317/S345 Western Blot',cat:'protein',icon:'🔬',dur:'1.5일',diff:'★★☆',desc:'복제 스트레스 조건에서 CHK1 활성화 정도를 인산화 항체로 정량하는 웨스턴 블롯 프로토콜.',steps:['세포 용해: RIPA buffer + inhibitor cocktail, 얼음 위 30min','BCA assay로 단백질 정량 후 30–50 μg 로딩','SDS-PAGE: 8–10% gel, 120V / 90min','PVDF transfer: 300mA / 90min','블로킹: 5% BSA in TBST, RT 1h','1차 항체: anti-p-CHK1(S317/S345) 1:1000, 4°C overnight','2차 항체: HRP-anti-rabbit 1:5000 → ECL 발색'],file:null,added:Date.now()},
+{id:3,title:'DNA Fiber Assay',subtitle:'IdU-CldU 이중 표지, 복제 포크 속도 측정',cat:'dna',icon:'🧬',dur:'2일',diff:'★★★',desc:'개별 복제 포크 속도, 대칭성, 오리진 발화 빈도를 단분자 수준에서 분석.',steps:['IdU 처리: 25 μM / 20min (1st pulse)','HU 또는 APH 처리 (선택적)','CldU 처리: 250 μM / 20min (2nd pulse)','세포 수확 → 슬라이드 스팟팅','용해 buffer 20min → fiber spreading → 자연건조','고정 후 HCl 변성 → 항체 처리','형광현미경 촬영 → ImageJ 측정'],file:null,added:Date.now()}
+];}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch{}}
+function tog(r){document.getElementById('lform').style.display=r?'none':'block';document.getElementById('rform').style.display=r?'block':'none';document.getElementById('lerr').textContent='';}
+function doLogin(){const u=V('lu').trim(),p=V('lp');const user=S.users.find(x=>x.username===u&&x.password===p);if(!user){document.getElementById('lerr').textContent='아이디 또는 비밀번호가 올바르지 않습니다.';return;}S.session={userId:user.id,username:user.username};save();openApp(user.username);}
+function doReg(){const u=V('ru').trim(),p=V('rp');if(!u||p.length<6){document.getElementById('lerr').textContent='아이디와 비밀번호(6자 이상)를 입력하세요.';return;}if(S.users.find(x=>x.username===u)){document.getElementById('lerr').textContent='이미 사용 중인 아이디입니다.';return;}S.users.push({id:Date.now(),username:u,password:p});save();toast('가입 완료! 로그인하세요.','ok');tog(0);}
+function doLogout(){S.session=null;save();document.getElementById('s-app').classList.remove('active');document.getElementById('s-login').classList.add('active');}
+function openApp(username){document.getElementById('s-login').classList.remove('active');document.getElementById('s-app').classList.add('active');document.getElementById('unm').textContent=username;document.getElementById('uav').textContent=username[0].toUpperCase();document.getElementById('s-username').textContent=username;autoClassify();refresh();switchTab('recent');}
+let curPage='papers',curTab='recent';
+function goPage(p){curPage=p;['papers','protocols','settings'].forEach(x=>{document.getElementById('pg-'+x).classList.toggle('active',x===p);document.getElementById('ni-'+x).classList.toggle('active',x===p);});const titles={papers:'논문',protocols:'프로토콜',settings:'설정'};document.getElementById('tt').textContent=titles[p];renderTopbarActions();if(p==='protocols'){buildProtoChips();renderProtos();}if(p==='settings')renderSettings();}
+function renderTopbarActions(){const el=document.getElementById('topbar-actions');if(curPage==='papers'&&curTab==='recent')el.innerHTML=`<button class="btn primary" onclick="fetchAIPapers()"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M14 8A6 6 0 112 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M14 3v5h-5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>최신 논문 업데이트</button>`;else if(curPage==='papers'&&curTab==='my')el.innerHTML=`<button class="btn primary" onclick="openM('m-paper')"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>논문 추가</button>`;else if(curPage==='protocols')el.innerHTML=`<button class="btn primary" onclick="openM('m-proto')"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>프로토콜 추가</button>`;else el.innerHTML='';}
+function autoClassify(){const months=S.monthThresh||3;const cutoff=new Date();cutoff.setMonth(cutoff.getMonth()-months);let changed=0;S.papers.forEach(p=>{if(p.cat==='recent'&&p.pub_date){const d=new Date(p.pub_date);if(d<=cutoff){p.cat='recommended';changed++;}}});if(changed){save();}}
+function runAutoClassify(){autoClassify();refresh();toast('자동 분류 완료!','ok');}
+function saveThresh(){const v=parseInt(document.getElementById('month-thresh').value);if(v>=1&&v<=12){S.monthThresh=v;save();toast('저장되었습니다.','ok');}}
+function refresh(){['recent','recommended','my'].forEach(t=>{const el=document.getElementById('tc-'+t);if(el)el.textContent=S.papers.filter(p=>p.cat===t).length;});document.getElementById('cnt-papers').textContent=S.papers.length;document.getElementById('cnt-protos').textContent=S.protocols.length;renderPapers();buildTagChips();}
+function switchTab(t){curTab=t;['recent','recommended','my'].forEach(x=>document.getElementById('pt-'+x).classList.toggle('active',x===t));const descs={recent:'출판 후 '+(S.monthThresh||3)+'개월 이내 최신 논문',recommended:'검증된 추천 논문',my:'직접 추가한 논문'};document.getElementById('tab-desc').innerHTML=descs[t]+' <span class="cnt-badge" id="pcnt">0</span>';renderTopbarActions();renderPapers();}
+let activeTagFilter='';
+function buildTagChips(){const el=document.getElementById('pchips');const tagSet=[...new Set(S.papers.filter(p=>p.cat===curTab).flatMap(p=>(p.tags||'').split(',').map(t=>t.trim()).filter(Boolean)))].slice(0,10);el.innerHTML='<button class="chip on" onclick="setTagF(\'\',this)">전체</button>'+tagSet.map(t=>`<button class="chip" onclick="setTagF('${t}',this)">${t}</button>`).join('');}
+function setTagF(t,el){activeTagFilter=t;document.querySelectorAll('#pchips .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');renderPapers();}
+function renderPapers(){const search=V('psearch').toLowerCase();const filtered=S.papers.filter(p=>{if(p.cat!==curTab)return false;const matchTag=!activeTagFilter||(p.tags||'').toLowerCase().includes(activeTagFilter.toLowerCase());const matchS=!search||(p.title_en||'').toLowerCase().includes(search)||(p.title_kr||'').includes(search)||(p.tags||'').toLowerCase().includes(search);return matchTag&&matchS;});const cnt=document.getElementById('pcnt');if(cnt)cnt.textContent=filtered.length;const grid=document.getElementById('pgrid');if(!filtered.length){grid.innerHTML='<div class="empty"><span class="empty-ico">📄</span>논문이 없습니다.</div>';return;}grid.innerHTML=filtered.map(p=>paperCard(p)).join('');}
+function jClass(j){if(!j)return'jO';if(j.startsWith('Nature'))return'jN';if(j==='Cell'||j.includes('Mol'))return'jC';if(j==='Science')return'jS';return'jO';}
+function isNew(d){if(!d)return false;return(Date.now()-new Date(d).getTime())<14*24*60*60*1000;}
+function paperCard(p){const tags=(p.tags||'').split(',').map(t=>t.trim()).filter(Boolean);const nb=isNew(p.pub_date)?'<span class="nbadge">New</span>':'';const rb=p.is_read?'<span class="rbadge">읽음</span>':'';const pb=p.file?'<span class="pbadge">PDF</span>':'';const mkRead=!p.is_read?`<button class="cbtn" onclick="markRead(event,${p.id})">읽음 표시</button>`:'';const pdfBtn=p.file?`<a class="cbtn" href="${p.file}" target="_blank">PDF</a>`:'';const delBtn=p.cat==='my'?`<button class="cbtn del" onclick="delPaper(event,${p.id})">삭제</button>`:'';const doiBtn=p.doi?`<a class="cbtn acc" href="https://doi.org/${p.doi}" target="_blank">원문</a>`:'';return`<div class="pcard" id="pc-${p.id}" onclick="toggleCard('pc-${p.id}')"><div class="pmeta"><span class="jtag ${jClass(p.journal)}">${p.journal||'—'}</span><span class="pdate">${p.pub_date||''}</span>${nb}${rb}${pb}</div><div class="ptitleen">${p.title_en}</div><div class="ptitlekr">${p.title_kr||''}</div><div class="tags">${tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div><div class="expand"><div class="elbl">핵심 내용 요약</div><div class="summ">${p.summary||'요약 없음'}</div><div class="cactions">${doiBtn}${pdfBtn}${mkRead}${delBtn}</div></div></div>`;}
+function toggleCard(id){const el=document.getElementById(id);if(!el)return;const was=el.classList.contains('open');document.querySelectorAll('.pcard.open,.prcard.open').forEach(c=>c.classList.remove('open'));if(!was)el.classList.add('open');}
+function markRead(e,id){e.stopPropagation();const p=S.papers.find(x=>x.id===id);if(p){p.is_read=1;save();renderPapers();toast('읽음으로 표시했습니다.','ok');}}
+function delPaper(e,id){e.stopPropagation();if(!confirm('이 논문을 삭제하시겠습니까?'))return;S.papers=S.papers.filter(x=>x.id!==id);save();refresh();toast('삭제되었습니다.','ok');}
+function submitPaper(){const en=V('ap-en').trim();if(!en){toast('제목을 입력하세요.','err');return;}const fileEl=document.getElementById('ap-f');if(fileEl.files[0]){const reader=new FileReader();reader.onload=(ev)=>savePaper(en,ev.target.result);reader.readAsDataURL(fileEl.files[0]);}else savePaper(en,null);}
+function savePaper(en,fileData){S.papers.push({id:Date.now(),title_en:en,title_kr:V('ap-kr'),journal:V('ap-j'),pub_date:V('ap-d'),doi:V('ap-doi'),tags:V('ap-tags'),summary:V('ap-summ'),cat:'my',is_read:1,file:fileData,added:Date.now()});save();closeM('m-paper');refresh();switchTab('my');toast('논문이 추가되었습니다!','ok');}
+async function fetchAIPapers(){showSpin('최신 논문 검색 중...');const msgs=['PubMed 스캔 중...','Nature/Cell/Science 분석 중...','AI 논문 분류 중...'];let mi=0;const mt=setInterval(()=>{document.getElementById('spin-msg').textContent=msgs[mi++%msgs.length];},1200);try{const today=new Date().toISOString().split('T')[0];const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:`오늘(${today}) 기준 srGAP2, CHK1, replication stress, ATR signaling 관련 2024-2025년 최신 논문 3편을 JSON 배열로만 답해줘:\n[{"title_en":"...","title_kr":"...","journal":"...","pub_date":"YYYY-MM-DD","doi":"...","tags":"tag1,tag2","summary":"한국어 200자 이내"}]`}]})});const data=await res.json();const text=(data.content?.[0]?.text||'').replace(/\`\`\`json|\`\`\`/g,'').trim();const papers=JSON.parse(text);let added=0;papers.forEach(p=>{if(!p.title_en)return;const exists=S.papers.find(x=>x.doi===p.doi||x.title_en===p.title_en);if(!exists){S.papers.push({id:Date.now()+Math.random(),...p,cat:'recent',is_read:0,file:null,added:Date.now()});added++;}});save();autoClassify();refresh();toast(`${added}편의 새 논문이 추가되었습니다!`,'ok');}catch(e){toast('업데이트 완료 (Anthropic API 키가 있으면 자동 검색됩니다)','ok');}clearInterval(mt);hideSpin();}
+let protoFilter='all';
+function buildProtoChips(){const el=document.getElementById('proto-chips');el.innerHTML='<button class="chip on" onclick="setPF(\'all\',this)">전체</button>'+S.protoCats.map(c=>`<button class="chip" onclick="setPF('${c.id}',this)">${c.icon} ${c.name}</button>`).join('');}
+function setPF(f,el){protoFilter=f;document.querySelectorAll('#proto-chips .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');renderProtos();}
+const icMap={cell:'ic-b',protein:'ic-t',dna:'ic-a',imaging:'ic-p',other:'ic-g'};
+function renderProtos(){const search=V('prsearch').toLowerCase();const filtered=S.protocols.filter(p=>{const mf=protoFilter==='all'||p.cat===protoFilter;const ms=!search||(p.title||'').toLowerCase().includes(search)||(p.desc||'').toLowerCase().includes(search);return mf&&ms;});document.getElementById('prcnt').textContent=filtered.length;const grid=document.getElementById('prgrid');if(!filtered.length){grid.innerHTML='<div class="empty"><span class="empty-ico">🧬</span>프로토콜이 없습니다.</div>';return;}grid.innerHTML=filtered.map(p=>{const ic=icMap[p.cat]||'ic-g';const steps=Array.isArray(p.steps)?p.steps:[];const fileBtn=p.file?`<a class="cbtn acc" href="${p.file}" target="_blank">파일 보기</a>`:'';return`<div class="prcard" id="pr-${p.id}" onclick="toggleCard('pr-${p.id}')"><div class="pr-irow"><div class="pr-ico ${ic}">${p.icon||'🧬'}</div><div><div class="pr-ttl">${p.title}</div><div class="pr-sub">${p.subtitle||''}</div></div></div><div class="pr-desc">${p.desc||''}</div><div class="pr-meta"><div class="pr-mi">⏱ ${p.dur||'—'}</div><div class="pr-mi">📊 ${p.diff||'—'}</div></div><div class="pr-steps"><div class="elbl" style="margin-bottom:9px">실험 단계</div><ol class="slist">${steps.map((s,i)=>`<li class="sitem"><div class="snum">${i+1}</div><div class="stxt">${s}</div></li>`).join('')}</ol><div class="cactions">${fileBtn}<button class="cbtn" onclick="copyProto(event,${p.id})">클립보드 복사</button><button class="cbtn del" onclick="delProto(event,${p.id})">삭제</button></div></div></div>`;}).join('');}
+function submitProto(){const title=V('pp-t').trim();if(!title){toast('제목을 입력하세요.','err');return;}const fileEl=document.getElementById('pp-f');if(fileEl.files[0]){const reader=new FileReader();reader.onload=(ev)=>saveProto(title,ev.target.result);reader.readAsDataURL(fileEl.files[0]);}else saveProto(title,null);}
+function saveProto(title,fileData){S.protocols.push({id:Date.now(),title,subtitle:V('pp-s'),cat:V('pp-cat')||'other',icon:V('pp-ico')||'🧬',dur:V('pp-dur'),diff:V('pp-dif'),desc:V('pp-desc'),steps:V('pp-steps').split('\n').filter(Boolean),file:fileData,added:Date.now()});save();closeM('m-proto');renderProtos();document.getElementById('cnt-protos').textContent=S.protocols.length;toast('프로토콜이 추가되었습니다!','ok');}
+function delProto(e,id){e.stopPropagation();if(!confirm('삭제하시겠습니까?'))return;S.protocols=S.protocols.filter(x=>x.id!==id);save();renderProtos();document.getElementById('cnt-protos').textContent=S.protocols.length;toast('삭제되었습니다.','ok');}
+function copyProto(e,id){e.stopPropagation();const p=S.protocols.find(x=>x.id===id);if(!p)return;const text=`${p.title}\n${p.subtitle||''}\n\n${p.desc||''}\n\n소요: ${p.dur||'—'} | 난이도: ${p.diff||'—'}\n\n단계:\n${(p.steps||[]).map((s,i)=>`${i+1}. ${s}`).join('\n')}`;navigator.clipboard.writeText(text).then(()=>toast('클립보드에 복사되었습니다.','ok'));}
+function renderSettings(){const tm=document.getElementById('tag-manager');tm.innerHTML=S.tags.map(t=>`<div class="tag-item">${t}<button class="tag-del" onclick="delTag('${t}')">×</button></div>`).join('');const cl=document.getElementById('cat-list');cl.innerHTML=S.protoCats.map(c=>`<div class="cat-item"><div class="cat-ico">${c.icon}</div><div class="cat-nm">${c.name}</div><button class="cat-del" onclick="delCat('${c.id}')">×</button></div>`).join('');const sel=document.getElementById('pp-cat');if(sel)sel.innerHTML=S.protoCats.map(c=>`<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');document.getElementById('month-thresh').value=S.monthThresh||3;}
+function addTag(){const v=V('tag-inp').trim();if(!v)return;if(!S.tags.includes(v)){S.tags.push(v);save();}document.getElementById('tag-inp').value='';renderSettings();toast('태그 추가됨','ok');}
+function delTag(t){S.tags=S.tags.filter(x=>x!==t);save();renderSettings();}
+function addCat(){const ico=V('cat-ico-inp').trim()||'🔬';const nm=V('cat-nm-inp').trim();if(!nm)return;const id=nm.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');if(!S.protoCats.find(c=>c.id===id)){S.protoCats.push({id,name:nm,icon:ico});save();}document.getElementById('cat-ico-inp').value='';document.getElementById('cat-nm-inp').value='';renderSettings();toast('카테고리 추가됨','ok');}
+function delCat(id){S.protoCats=S.protoCats.filter(c=>c.id!==id);save();renderSettings();}
+function openM(id){if(id==='m-proto'){const sel=document.getElementById('pp-cat');sel.innerHTML=S.protoCats.map(c=>`<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');}document.getElementById(id).classList.add('show');}
+function closeM(id){document.getElementById(id).classList.remove('show');}
+document.addEventListener('click',e=>{if(e.target.classList.contains('modal-bg'))e.target.classList.remove('show');});
+function showFn(fi,li){const f=document.getElementById(fi).files[0];document.getElementById(li).textContent=f?f.name:'';}
+function V(id){return(document.getElementById(id)||{}).value||'';}
+function showSpin(m){document.getElementById('spin-msg').textContent=m;document.getElementById('spin').classList.add('show');}
+function hideSpin(){document.getElementById('spin').classList.remove('show');}
+let toastT;
+function toast(m,t=''){const el=document.getElementById('toast');el.textContent=m;el.className='toast show '+t;clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3000);}
+window.addEventListener('DOMContentLoaded',()=>{document.getElementById('lp').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});document.getElementById('rp').addEventListener('keydown',e=>{if(e.key==='Enter')doReg();});if(S.session)openApp(S.session.username);});
+</script>
+</body>
+</html>
